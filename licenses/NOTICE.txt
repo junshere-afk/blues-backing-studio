@@ -1,0 +1,16 @@
+Third-party components and modifications
+
+SpessaSynth library and core 4.4.0 are licensed under Apache-2.0; see
+SpessaSynth-Apache-2.0.txt. The JavaScript core and library imports were changed
+to relative paths to allow this application to run without a package bundler.
+
+fflate 0.8.3 is licensed under MIT; see fflate-MIT.txt.
+
+stb-vorbis is licensed under Apache-2.0. It includes stb_vorbis by Sean Barrett,
+which is available under the MIT license or the Unlicense. The Apache-2.0 text
+is included in SpessaSynth-Apache-2.0.txt. Sources:
+https://github.com/spessasus/stb-vorbis
+https://github.com/nothings/stb/blob/master/stb_vorbis.c
+
+Baby Blue samples are distributed under CC0; see BabyBlue-CC0.txt. GeneralUser GS
+2.0.3 license and the author's sample provenance notice are in GeneralUser-GS.txt.
