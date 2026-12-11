@@ -1,0 +1,21 @@
+{
+  "schema": "blues-backing-studio",
+  "version": 1,
+  "type": "preset",
+  "preset": {
+    "id": "example-custom-blues-001",
+    "name": "Example Blues",
+    "artist": "",
+    "state": {
+      "values": { "style": "shuffle", "length": "custom", "key": 9, "bpm": 130 },
+      "checks": { "quick": false, "intro": false, "loop": true, "ending": false, "metronome": false },
+      "range": [0, 1],
+      "bars": [
+        { "c": 0, "b": "Example Bass", "d": "Example Drums", "crash": false, "offset": 0 },
+        { "c": 5, "b": "Example Bass", "d": "Example Drums", "crash": true, "offset": 0 }
+      ],
+      "basses": { "Example Bass": [[0, 0, 0.6], [0.6666666667, 7, 0.3], [1, 12, 0.5], [2, 0, 0.6], [3, 7, 0.5]] },
+      "drums": { "Example Drums": { "length": 1, "events": [[0, 36, 100], [0, 42, 100], [1, 38, 100], [2, 36, 100], [3, 38, 100]] } }
+    }
+  }
+}
