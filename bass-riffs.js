@@ -1,0 +1,22 @@
+/* Riffs contain per-bar intervals relative to each destination chord root. */
+(()=>{
+const KEY='blues-bass-riffs-v1',SCHEMA='blues-backing-bass-riff',VERSION=1,$id=id=>document.getElementById(id),clone=x=>JSON.parse(JSON.stringify(x));let riffs=[],selected='';
+const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),message=s=>$id('riffStatus').textContent=s;
+function validate(r){if(!r||typeof r!=='object'||typeof r.id!=='string'||!r.id||r.id.length>120||typeof r.name!=='string'||!r.name.trim()||r.name.length>120||!Array.isArray(r.bars)||r.bars.length<1||r.bars.length>128)throw Error('리프 정보 또는 마디 수가 올바르지 않습니다.');for(const bar of r.bars){if(!Array.isArray(bar)||bar.length>512)throw Error('베이스 패턴이 올바르지 않습니다.');for(const n of bar){if(!Array.isArray(n)||(n.length!==2&&n.length!==3)||!n.every(Number.isFinite)||n[0]<0||n[0]>=4||n[1]<-48||n[1]>48||n.length===3&&(n[2]<=0||n[2]>4||n[0]+n[2]>4.000001))throw Error('베이스 음표가 올바르지 않습니다.')}}return clone(r)}
+function decode(data){if(!data||data.schema!==SCHEMA||data.version!==VERSION||data.type!=='riff')throw Error('지원하지 않는 리프 JSON 형식 또는 버전입니다.');return validate(data.riff)}
+function render(){const select=$id('riffSelect');select.replaceChildren(new Option('리프 선택',''),...riffs.map(r=>new Option(r.name+' · '+r.bars.length+'마디',r.id)));select.value=riffs.some(r=>r.id===selected)?selected:'';for(const k of ['riffApply','riffRename','riffClone','riffDelete','riffExport'])$id(k).disabled=!select.value}
+function store(next){localStorage.setItem(KEY,JSON.stringify(next));riffs=next;render()}
+function choose(){const r=riffs.find(r=>r.id===selected);if(!r)throw Error('리프를 선택하세요.');return r}
+function namePrompt(initial){const n=prompt('베이스 리프 이름',initial||'');if(n===null)return null;if(!n.trim()||n.trim().length>120)throw Error('이름을 1~120자로 입력하세요.');return n.trim()}
+function guard(fn){return async()=>{try{await fn()}catch(e){message(e.message||'리프 처리 실패')}}}
+try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))throw Error();riffs=data.map(validate)}catch{message('기존 리프를 읽지 못했습니다. 저장 데이터를 보존합니다.');$id('riffSave').disabled=true;$id('riffImport').disabled=true}
+$id('riffSelect').onchange=e=>{selected=e.target.value;render()};
+$id('riffSave').onclick=guard(()=>{const name=namePrompt();if(name===null)return;const lo=$('loop').checked?range[0]:sel,hi=$('loop').checked?range[1]:sel;const data=bars.slice(lo,hi+1).map(b=>{if(!Array.isArray(basses[b.b]))throw Error('베이스 패턴을 찾을 수 없습니다.');return clone(basses[b.b])});const r=validate({id:id(),name,bars:data});store([...riffs,r]);selected=r.id;render();message('선택한 '+data.length+'마디 저장 완료')});
+$id('riffApply').onclick=guard(()=>{if(window.isStudioRecording?.())throw Error('녹음 중에는 리프를 적용할 수 없습니다.');const r=validate(choose()),start=Number($id('riffStart').value)-1;if(!Number.isInteger(start)||start<0||start+r.bars.length>bars.length)throw Error('리프가 들어갈 마디가 부족합니다.');stop();for(let i=0;i<r.bars.length;i++){const key=localName(start+i);basses[key]=clone(r.bars[i]);bars[start+i].b=key}sel=start;changed();message((start+1)+'~'+(start+r.bars.length)+'마디에 적용 완료')});
+$id('riffRename').onclick=guard(()=>{const r=choose(),name=namePrompt(r.name);if(name===null)return;store(riffs.map(x=>x.id===r.id?{...x,name}:x));message('이름 변경 완료')});
+$id('riffClone').onclick=guard(()=>{const r=validate({...clone(choose()),id:id(),name:choose().name.slice(0,117)+' 복사'});store([...riffs,r]);selected=r.id;render();message('복제 완료')});
+$id('riffDelete').onclick=guard(()=>{const r=choose();if(!confirm(r.name+' 리프를 삭제할까요?'))return;store(riffs.filter(x=>x.id!==r.id));selected='';render();message('삭제 완료')});
+$id('riffExport').onclick=guard(()=>{const blob=new Blob([JSON.stringify({schema:SCHEMA,version:VERSION,type:'riff',riff:validate(choose())},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='blues-bass-riff.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$id('riffImport').onclick=()=>$id('riffFile').click();$id('riffFile').onchange=guard(async()=>{const f=$id('riffFile').files[0];if(!f)return;try{if(f.size>2*1024*1024)throw Error('파일 크기는 2MB 이하여야 합니다.');const r={...decode(JSON.parse(await f.text())),id:id()};store([...riffs,r]);selected=r.id;render();message('리프 가져오기 완료')}finally{$id('riffFile').value=''}});
+window.BluesRiffSchema={validate,decode};render();
+})();

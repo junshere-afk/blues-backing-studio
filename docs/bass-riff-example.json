@@ -1,0 +1,13 @@
+{
+  "schema": "blues-backing-bass-riff",
+  "version": 1,
+  "type": "riff",
+  "riff": {
+    "id": "example-two-bar-shuffle",
+    "name": "Two-bar shuffle example",
+    "bars": [
+      [[0, 0, 0.6], [0.6666666667, 7, 0.3], [1, 12, 0.6], [2, 0, 0.6], [3, 7, 0.6]],
+      [[0, 0, 0.6], [1, 4, 0.6], [2, 7, 0.6], [3, 10, 0.6]]
+    ]
+  }
+}
