@@ -13,6 +13,7 @@ UTF-8 JSON 파일을 사용합니다. 단일 프리셋은 `schema`가 `blues-bac
 - `state.range`: 0부터 시작하는 `[첫 마디, 마지막 마디]` 배열입니다.
 - `state.checks`: `quick`, `intro`, `loop`, `ending`, `metronome`의 boolean 값입니다.
 - 선택 필드: `state.values`의 `bass`, `drum`(0~100), `internalDrumVolume`(0~300), `internalKit`(0, 8, 16, 32, 40)과 `state.checks`의 `bm`, `dm`(음소거 boolean)으로 반주 음량과 드럼 키트를 보존할 수 있습니다. 앱에서 저장한 프리셋에는 이 값이 포함됩니다.
+- 선택 필드 `state.articulation`은 `{ "tone": 5, "short": 96, "long": 96, "release": 16 }` 형태입니다. Tone은 0~100%, short/long은 10~100%, release는 0~300ms입니다. 이전 v1 파일처럼 이 필드를 생략해도 불러올 수 있습니다.
 
 파일에 포함한 패턴은 이름 그대로 복원하며, 누락된 기본 패턴은 앱의 기본값으로 보완됩니다. 충돌을 피하려면 사용자 패턴에 고유한 이름을 사용하세요. 오디오 장치, 출력 설정, 녹음 파일은 포함하지 않습니다. 전체 파일을 검증한 뒤에만 저장하므로 형식 오류는 기존 라이브러리를 변경하지 않습니다.
 

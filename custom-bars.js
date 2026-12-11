@@ -2,7 +2,7 @@
 (()=>{
   const count=$('customCount'),tools=$('customBarTools');let clipboard=[];
   const normalLengthChange=$('length').onchange,normalStyleChange=$('style').onchange,originalDraw=draw,originalReset=$('reset').onclick;
-  function update(){const custom=$('length').value==='custom';count.hidden=!custom;tools.hidden=!custom;count.value=String(bars.length);$('customPaste').disabled=!clipboard.length}
+  function update(){const custom=$('length').value==='custom';count.hidden=!custom;tools.hidden=!custom||!editing;count.value=String(bars.length);$('customPaste').disabled=!clipboard.length}
   draw=function(){originalDraw();update()};
   function unpack(){return bars.map(b=>({bar:copy(b),local:isLocal(b.b)&&basses[b.b]?copy(basses[b.b]):null}))}
   function apply(items,selection){for(const n of Object.keys(basses))if(isLocal(n))delete basses[n];bars=items.map((item,i)=>{const b=copy(item.bar);if(item.local){b.b=localName(i);basses[b.b]=copy(item.local)}return b});sel=Math.min(bars.length-1,Math.max(0,selection));anchor=sel;range=[sel,sel];drumSel=null;$('barEdit').style.display='none';$('length').value='custom';changed()}
@@ -21,5 +21,5 @@
   $('customDuplicate').onclick=()=>{if(bars.length>=128||!begin())return;const items=unpack(),i=Math.min(sel,items.length-1);items.splice(i+1,0,copy(items[i]));apply(items,i+1)};
   $('customCopy').onclick=()=>{const items=unpack(),[a,b]=selected();clipboard=copy(items.slice(a,b+1));update()};
   $('customPaste').onclick=()=>{if(!clipboard.length||!begin())return;const items=unpack(),[,b]=selected();if(items.length+clipboard.length>128){alert('최대 128마디까지 추가할 수 있습니다.');return}items.splice(b+1,0,...copy(clipboard));apply(items,b+1)};
-  update();
+  $('editToggle').addEventListener('click',update);update();
 })();
