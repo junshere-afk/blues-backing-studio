@@ -2,6 +2,7 @@
 (()=>{
 const el=id=>document.getElementById(id),constraints={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
 let stream,ctx,analyser,dest,recorder,chunks=[],db,takes=[],activeAudio,objectUrl,frame,started,timer,starting=false,session;
+window.isStudioRecording=()=>starting||recorder?.state==='recording';
 const status=text=>el('recStatus').textContent=text;
 const tx=(mode,op)=>new Promise((resolve,reject)=>{if(!db)return reject(Error('녹음 저장소를 사용할 수 없습니다'));const t=db.transaction('takes',mode);let req=op(t.objectStore('takes'));t.oncomplete=()=>resolve(req.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)});
 const req=indexedDB.open('blues-backing-takes-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('takes',{keyPath:'id'});req.onsuccess=()=>{db=req.result;reload()};req.onerror=()=>status('녹음 저장소를 열 수 없습니다');
