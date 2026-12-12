@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const src=fs.readFileSync('app.js','utf8'),slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+const controls={rollSnap:{value:'Auto'},style:{value:'slow'}},context={$:id=>controls[id],localStorage:{getItem:()=>null,setItem(){}},renderRoll(){}};
+vm.createContext(context);vm.runInContext(slice('const snapMode=','function normalizeNotes'),context);
+assert.equal(vm.runInContext('snapMode()',context),'Triplet');assert(Math.abs(vm.runInContext('snapAt(.6)',context)-2/3)<1e-9);
+controls.style.value='shuffle';assert.equal(vm.runInContext('snapMode()',context),'Shuffle');assert(Math.abs(vm.runInContext('snapAt(.38)',context)-2/3)<1e-9);
+controls.rollSnap.value='16th Shuffle';assert(Math.abs(vm.runInContext('snapAt(.8)',context)-5/6)<1e-9);assert.equal(vm.runInContext('snapAt(.41,true)',context),.41);
+controls.rollSnap.value='Off';assert.equal(vm.runInContext('snapAt(.41)',context),.41);
+const bars=[{c:0,b:'a',d:'drum1'},{c:5,b:'b',d:'drum2'},{c:0,b:'c',d:'drum3'}],basses={},apply={bars,basses,rollNotes:[[0,0,.4],[1,4,.5]],rollChord:0,rollBar:0,copy:x=>JSON.parse(JSON.stringify(x)),localName:i=>'@bar:'+i,stop(){},changed(){this.changedCount=(this.changedCount||0)+1},openBar(){},$:()=>({close(){}})};
+vm.createContext(apply);vm.runInContext(slice('function applyRollMany','$(\'rollSame\')'),apply);vm.runInContext('applyRollMany(true)',apply);
+assert.equal(bars[0].b,'@bar:0');assert.equal(bars[1].b,'b');assert.equal(bars[2].b,'@bar:2');assert.notStrictEqual(basses['@bar:0'],basses['@bar:2']);
+vm.runInContext('applyRollMany(false)',apply);assert.equal(bars[1].b,'@bar:1');assert.deepEqual(bars.map(x=>x.d),['drum1','drum2','drum3']);assert.deepEqual(bars.map(x=>x.c),[0,5,0]);
+console.log('Snap grids, Alt bypass and independent multi-bar application passed');
