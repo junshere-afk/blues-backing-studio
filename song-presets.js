@@ -51,6 +51,7 @@ $id('presetFile').onchange=wrap(async()=>{const f=$id('presetFile').files[0];if(
 $id('styleUi').onchange=function(){const value=this.value;if(value.startsWith('preset:')){try{loadSelected(value.slice(7))}catch(e){render();message(e.message||'프리셋 처리 실패')}return}if(value==='import')return;selected='';active='';baseline='';importName='';$id('style').value=value;if($id('length').value==='custom')$id('length').value='12';$id('style').onchange();undoStack=[];redoStack=[];lastState=snapshot();persistActive();render()};
 try{const state=JSON.parse(localStorage.getItem(ACTIVE)||'null');if(state&&(state.active==='import'||library.some(p=>'preset:'+p.id===state.active))){active=state.active;selected=active.startsWith('preset:')?active.slice(7):'';baseline=state.baseline||'';importName=state.importName||''}}catch{}
 const notes=$id('practiceNotesText');try{notes.value=localStorage.getItem(NOTES)||''}catch{}notes.addEventListener('input',()=>{try{localStorage.setItem(NOTES,notes.value)}catch{message('메모를 저장할 수 없습니다.')}});$id('practiceNotesOpen').onclick=()=>{try{const url=new URL($id('practiceNotesUrl').value);if(!['http:','https:'].includes(url.protocol))throw Error();window.open(url.href,'_blank','noopener,noreferrer')}catch{message('올바른 HTTP 또는 HTTPS URL을 입력하세요.')}};
-document.addEventListener('input',window.notifyPresetChange);document.addEventListener('change',window.notifyPresetChange);
+function notifyOtherControl(e){if(e.target!==$id('styleUi'))window.notifyPresetChange()}
+document.addEventListener('input',notifyOtherControl);document.addEventListener('change',notifyOtherControl);
 window.BluesPresetSchema={validate,decode};render();
 })();
