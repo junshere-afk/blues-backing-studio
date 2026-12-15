@@ -1,0 +1,2 @@
+/* Straight groove playback transformation; source arrays are never modified. */
+(function(root){'use strict';function apply(events,percent){const value=Math.max(50,Math.min(67,Number(percent)||50));if(value===50)return events;return events.map(([time,note,velocity])=>[([42,44,46].includes(note)&&Math.abs((time%1)-.5)<1e-9)?Math.floor(time)+value/100:time,note,velocity])}const api={apply};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.HatSwing=api})(globalThis);

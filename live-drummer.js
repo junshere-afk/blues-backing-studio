@@ -27,5 +27,6 @@ window.liveDrummerBassDuration=(p,length)=>Math.min(length,4-p);
 window.liveDrummerStopped=()=>{if(tail)clearTimeout(tail);tail=null;pendingFill=false;pendingOutro=false;playingFill=false;activeOutro=null;outroOffset=0;render()};
 window.liveDrummerTailActive=()=>!!tail;
 window.liveOutroInProgress=()=>!!activeOutro;
+window.liveSwingGroove=bar=>!activeOutro&&!playingFill&&($('metronome').checked||!auto.checked||bar.d==='Straight Groove');
 render();
 })();
